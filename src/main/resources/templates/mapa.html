@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de estaciones · Calidad del aire en Bizkaia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/mediciones.css}">
+  <link rel="stylesheet" th:href="@{/css/mapa.css}">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body class="page-mediciones page-mapa">
+  <header class="cabecera">
+    <h1>Calidad del aire · Bizkaia</h1>
+  </header>
+
+  <div th:replace="~{fragments/nav :: nav(${active})}"></div>
+
+  <main class="contenido">
+    <section class="intro">
+      <h2>Mapa de estaciones</h2>
+      <p class="intro__texto">
+        Dónde están las estaciones de medición de Bizkaia.
+        Elige una en la lista o pulsa su marcador en el mapa.
+      </p>
+    </section>
+
+    <p class="aviso" th:if="${#lists.isEmpty(estaciones)}">
+      No hay estaciones disponibles. Vuelve a intentarlo en unos minutos.
+    </p>
+
+    <th:block th:if="${!#lists.isEmpty(estaciones)}">
+      <div class="resumen">
+        <p class="resumen__dato" id="estado">
+          <strong th:text="${#lists.size(estaciones)}">0</strong>
+          estaciones en Bizkaia
+        </p>
+        <label class="buscador">
+          <span class="buscador__etiqueta">Buscar estación</span>
+          <input type="search" id="filtro" placeholder="Nombre de la estación…" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="mapa-layout">
+        <aside class="mapa-lista" aria-label="Lista de estaciones">
+          <ul id="lista"></ul>
+          <p class="mapa-lista__vacio" id="sin-resultados" hidden>
+            Ninguna estación coincide con la búsqueda.
+          </p>
+        </aside>
+
+        <div id="map" role="region" aria-label="Mapa de estaciones"></div>
+      </div>
+    </th:block>
+  </main>
+
+  <script th:inline="javascript" th:if="${!#lists.isEmpty(estaciones)}">
+    const stations = /*[[${estaciones}]]*/[];
+
+    const map = L.map('map').setView([43.26, -2.93], 10);   // Bilbao
+
+    const calles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
+    });
+
+    L.control.layers({ 'Calles': calles, 'Satélite': satelite }, null, { position: 'topright' }).addTo(map);
+
+    const pin = L.divIcon({
+      className: 'pin-estacion',
+      html: '<span></span>',
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -14],
+      tooltipAnchor: [14, 0]
+    });
+
+    const lista = document.getElementById('lista');
+    const filtro = document.getElementById('filtro');
+    const vacio = document.getElementById('sin-resultados');
+    const bounds = [];
+    const items = [];
+    let activo = null;
+
+    function normalizar(t) {
+      return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function marcarActivo(item) {
+      if (activo) activo.classList.remove('activa');
+      activo = item;
+      if (activo) {
+        activo.classList.add('activa');
+        activo.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    stations.forEach(s => {
+      const popup = document.createElement('div');
+      const titulo = document.createElement('strong');
+      titulo.className = 'popup-titulo';
+      titulo.textContent = s.name;
+      const coords = document.createElement('span');
+      coords.className = 'popup-coords';
+      coords.textContent = s.lat.toFixed(4) + ', ' + s.lon.toFixed(4);
+      popup.append(titulo, coords);
+
+      const marker = L.marker([s.lat, s.lon], { icon: pin, title: s.name, keyboard: false })
+        .addTo(map)
+        .bindTooltip(s.name, { direction: 'right' })
+        .bindPopup(popup);
+
+      const li = document.createElement('li');
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = s.name;
+      li.appendChild(boton);
+      lista.appendChild(li);
+
+      boton.addEventListener('click', () => {
+        marcarActivo(li);
+        map.flyTo([s.lat, s.lon], Math.max(map.getZoom(), 14), { duration: 0.8 });
+        map.once('moveend', () => marker.openPopup());
+      });
+
+      marker.on('click', () => marcarActivo(li));
+
+      items.push({ li, marker, nombre: normalizar(s.name) });
+      bounds.push([s.lat, s.lon]);
+    });
+
+    if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+
+    filtro.addEventListener('input', () => {
+      const q = normalizar(filtro.value.trim());
+      let visibles = 0;
+      items.forEach(it => {
+        const coincide = it.nombre.indexOf(q) !== -1;
+        it.li.hidden = !coincide;
+        if (coincide) {
+          visibles++;
+          if (!map.hasLayer(it.marker)) it.marker.addTo(map);
+        } else {
+          map.removeLayer(it.marker);
+        }
+      });
+      vacio.hidden = visibles !== 0;
+    });
+  </script>
+</body>
+
+</html>

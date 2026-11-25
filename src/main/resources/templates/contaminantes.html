@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contaminantes y límites legales · Calidad del aire en Bizkaia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/mediciones.css}">
+  <link rel="stylesheet" th:href="@{/css/contaminantes.css}">
+</head>
+
+<body class="page-mediciones page-contaminantes">
+  <header class="cabecera">
+    <h1>Calidad del aire · Bizkaia</h1>
+  </header>
+
+  <div th:replace="~{fragments/nav :: nav(${active})}"></div>
+
+  <main class="contenido">
+
+    <section class="intro">
+      <h2>Contaminantes y límites legales</h2>
+      <p class="intro__texto">
+        Qué miden las estaciones de la red vasca y a partir de qué concentración la normativa
+        considera que el aire deja de ser seguro para la salud.
+      </p>
+    </section>
+
+    <h3 class="subtitulo">Límites de un vistazo</h3>
+
+    <div class="tabla-container">
+      <table class="tabla tabla-limites">
+        <thead>
+          <tr>
+            <th scope="col">Contaminante</th>
+            <th scope="col">Tipo de límite</th>
+            <th scope="col" class="num">Valor</th>
+            <th scope="col">Promedio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">SO<sub>2</sub></th>
+            <td>Valor límite horario</td>
+            <td class="num">350 µg/m³</td>
+            <td>1 hora</td>
+          </tr>
+          <tr>
+            <th scope="row">NO<sub>2</sub></th>
+            <td>Valor límite horario</td>
+            <td class="num">200 µg/m³</td>
+            <td>1 hora</td>
+          </tr>
+          <tr>
+            <th scope="row">NO</th>
+            <td>Sin límite propio (se evalúa como NO<sub>x</sub>)</td>
+            <td class="num">—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">O<sub>3</sub></th>
+            <td>Umbral de información</td>
+            <td class="num">180 µg/m³</td>
+            <td>1 hora</td>
+          </tr>
+          <tr>
+            <th scope="row">CO</th>
+            <td>Valor límite</td>
+            <td class="num">10 mg/m³</td>
+            <td>Máxima diaria de medias móviles de 8 h</td>
+          </tr>
+          <tr>
+            <th scope="row">Benceno</th>
+            <td>Valor límite anual</td>
+            <td class="num">5 µg/m³</td>
+            <td>Año civil</td>
+          </tr>
+          <tr>
+            <th scope="row">PM<sub>10</sub></th>
+            <td>Valor límite diario</td>
+            <td class="num">50 µg/m³</td>
+            <td>24 horas</td>
+          </tr>
+          <tr>
+            <th scope="row">PM<sub>2,5</sub></th>
+            <td>Valor límite anual</td>
+            <td class="num">25 µg/m³</td>
+            <td>Año civil</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="nota">
+      Valores del Real Decreto 102/2011, de mejora de la calidad del aire.
+      Las unidades son µg/m³, salvo el CO, que se expresa en mg/m³.
+    </p>
+
+    <h3 class="subtitulo">Cada contaminante en detalle</h3>
+
+    <div class="fichas">
+
+      <article class="ficha" id="so2">
+        <h4>Dióxido de azufre <span class="formula">SO<sub>2</sub></span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Quema de combustibles con azufre (carbón, fuelóleo) en industria, refinerías y transporte marítimo.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Irrita ojos y vías respiratorias, agrava el asma y contribuye a la lluvia ácida.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--limite">Valor límite horario</span><strong>350 µg/m³</strong><span>No más de 24
+              veces por año civil.</span></li>
+          <li><span class="tag tag--limite">Valor límite diario</span><strong>125 µg/m³</strong><span>No más de 3 veces
+              por año civil.</span></li>
+          <li><span class="tag tag--alerta">Umbral de alerta</span><strong>500 µg/m³</strong><span>Durante 3 horas
+              consecutivas.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="no2">
+        <h4>Dióxido de nitrógeno <span class="formula">NO<sub>2</sub></span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Sobre todo del tráfico, en especial de los motores diésel, y de la combustión industrial.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Inflama las vías respiratorias y agrava el asma. También favorece la formación de ozono y partículas.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--limite">Valor límite horario</span><strong>200 µg/m³</strong><span>No más de 18
+              veces por año civil.</span></li>
+          <li><span class="tag tag--limite">Valor límite anual</span><strong>40 µg/m³</strong><span>Media del año
+              civil.</span></li>
+          <li><span class="tag tag--alerta">Umbral de alerta</span><strong>400 µg/m³</strong><span>Durante 3 horas
+              consecutivas.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="no">
+        <h4>Monóxido de nitrógeno <span class="formula">NO</span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Se emite directamente en cualquier combustión a alta temperatura, sobre todo en los motores. En el aire se
+            transforma en NO<sub>2</sub>.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Por sí solo es poco dañino para la salud, pero es el origen del NO<sub>2</sub> y del ozono. Por eso las
+            estaciones lo miden.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--objetivo">Sin límite propio</span><strong>—</strong><span>La norma regula el
+              conjunto NO<sub>x</sub> (NO + NO<sub>2</sub>).</span></li>
+          <li><span class="tag tag--objetivo">Nivel crítico (vegetación)</span><strong>30
+              µg/m³</strong><span>NO<sub>x</sub> como NO<sub>2</sub>, media del año civil.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="o3">
+        <h4>Ozono <span class="formula">O<sub>3</sub></span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>No se emite directamente. Se forma en el aire cuando el sol actúa sobre los óxidos de nitrógeno y los
+            compuestos orgánicos volátiles. Sube en verano y en días soleados.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Irrita los ojos y la garganta, reduce la capacidad pulmonar y daña cultivos y vegetación.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--info">Umbral de información</span><strong>180 µg/m³</strong><span>Media
+              horaria.</span></li>
+          <li><span class="tag tag--alerta">Umbral de alerta</span><strong>240 µg/m³</strong><span>Media horaria.</span>
+          </li>
+          <li><span class="tag tag--objetivo">Valor objetivo (salud)</span><strong>120 µg/m³</strong><span>Máxima diaria
+              de medias móviles de 8 h. No más de 25 días por año, de media en 3 años.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="co">
+        <h4>Monóxido de carbono <span class="formula">CO</span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Combustión incompleta en vehículos, calefacciones e industria.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Se une a la hemoglobina e impide que la sangre transporte oxígeno. Es peligroso sobre todo en personas con
+            problemas cardíacos.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--limite">Valor límite</span><strong>10 mg/m³</strong><span>Máxima diaria de las
+              medias móviles de 8 horas.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="benceno">
+        <h4>Benceno <span class="formula">C<sub>6</sub>H<sub>6</sub></span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Gasolina y tráfico, evaporación de combustibles e industria petroquímica.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Es cancerígeno para las personas (leucemia). No hay un nivel de exposición totalmente seguro.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--limite">Valor límite anual</span><strong>5 µg/m³</strong><span>Media del año
+              civil.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="pm10">
+        <h4>Partículas en suspensión <span class="formula">PM<sub>10</sub></span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Partículas de menos de 10 µm. Proceden del tráfico, la industria, las obras, la quema de biomasa y el
+            polvo africano.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Penetran en las vías respiratorias y provocan tos, bronquitis y más crisis de asma.</dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--limite">Valor límite diario</span><strong>50 µg/m³</strong><span>No más de 35 veces
+              por año civil.</span></li>
+          <li><span class="tag tag--limite">Valor límite anual</span><strong>40 µg/m³</strong><span>Media del año
+              civil.</span></li>
+        </ul>
+      </article>
+
+      <article class="ficha" id="pm25">
+        <h4>Partículas finas <span class="formula">PM<sub>2,5</sub></span></h4>
+        <dl class="datos">
+          <dt>De dónde viene</dt>
+          <dd>Partículas de menos de 2,5 µm. Nacen de la combustión (motores, calefacciones, industria) y de reacciones
+            entre otros gases.</dd>
+          <dt>Qué efectos tiene</dt>
+          <dd>Llegan a los alvéolos y pasan a la sangre. Se asocian a enfermedades cardiovasculares y respiratorias.
+          </dd>
+        </dl>
+        <ul class="limites">
+          <li><span class="tag tag--limite">Valor límite anual</span><strong>25 µg/m³</strong><span>Media del año
+              civil.</span></li>
+        </ul>
+      </article>
+    </div>
+
+    <section class="leyenda" aria-labelledby="t-leyenda">
+      <h3 id="t-leyenda" class="subtitulo">Cómo leer los límites</h3>
+      <dl>
+        <dt><span class="tag tag--limite">Valor límite</span></dt>
+        <dd>Concentración que no se debe superar. Su incumplimiento obliga a las administraciones a actuar.</dd>
+        <dt><span class="tag tag--objetivo">Valor objetivo</span></dt>
+        <dd>Meta que se debe alcanzar en lo posible, con un margen de superaciones permitido.</dd>
+        <dt><span class="tag tag--info">Umbral de información</span></dt>
+        <dd>A partir de aquí hay que avisar a la población, y en especial a los grupos sensibles.</dd>
+        <dt><span class="tag tag--alerta">Umbral de alerta</span></dt>
+        <dd>Riesgo para toda la población. Obliga a poner en marcha medidas de emergencia.</dd>
+      </dl>
+    </section>
+
+    <p class="nota nota--fuente">
+      <strong>Fuente:</strong>
+      <a href="https://www.boe.es/eli/es/rd/2011/01/28/102" target="_blank" rel="noopener">Real Decreto 102/2011, de 28
+        de enero, relativo a la mejora de la calidad del aire (BOE)</a>.
+      Esta página es informativa y no sustituye al texto oficial.
+      La Directiva (UE) 2024/2881 endurecerá estos límites a partir de 2030.
+    </p>
+  </main>
+</body>
+
+</html>

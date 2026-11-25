@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mediciones actuales · Calidad del aire en Bizkaia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/mediciones.css}">
+</head>
+
+<body class="page-mediciones">
+  <header class="cabecera">
+    <h1>Calidad del aire · Bizkaia</h1>
+  </header>
+
+  <div th:replace="~{fragments/nav :: nav(${active})}"></div>
+
+  <main class="contenido">
+    <section class="intro">
+      <h2>Últimas mediciones por estación</h2>
+      <p class="intro__texto">
+        Último valor registrado de cada contaminante en las últimas 24 horas.
+        El color lateral indica la calidad del aire de cada estación.
+      </p>
+    </section>
+
+    <p class="aviso" th:if="${#lists.isEmpty(estaciones)}">
+      No hay estaciones disponibles. Vuelve a intentarlo en unos minutos.
+    </p>
+
+    <p class="aviso" th:if="${!#lists.isEmpty(estaciones) and #lists.isEmpty(mediciones)}">
+      Hay estaciones disponibles, pero todavía no se han recibido mediciones válidas.
+    </p>
+
+    <th:block th:if="${!#lists.isEmpty(mediciones)}">
+
+      <div class="resumen">
+        <p class="resumen__dato">
+          <strong th:text="${#lists.size(mediciones)}">0</strong>
+          estaciones con datos
+        </p>
+        <label class="buscador">
+          <span class="buscador__etiqueta">Buscar municipio o estación</span>
+          <input type="search" id="filtro" placeholder="Barakaldo, Getxo, Abando…" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="tabla-container">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Municipio</th>
+              <th scope="col">Estación</th>
+              <th scope="col">Calidad</th>
+              <th scope="col">Contaminante</th>
+              <th scope="col" class="num">Valor</th>
+              <th scope="col">Unidad</th>
+            </tr>
+          </thead>
+
+          <tbody class="estacion" th:each="estacion : ${mediciones}"
+            th:attr="data-busqueda=${#strings.toLowerCase(estacion.municipio + ' ' + estacion.estacion)},
+                          data-calidad=${estacion.calidadAire != null ? #strings.toLowerCase(estacion.calidadAire) : ''}">
+
+            <tr th:each="medicion, it : ${estacion.mediciones}">
+
+              <th:block th:if="${it.first}">
+                <th scope="rowgroup" class="municipio" th:rowspan="${#lists.size(estacion.mediciones)}"
+                  th:text="${estacion.municipio != null and !estacion.municipio.isBlank() ? estacion.municipio : '—'}">
+                  Municipio</th>
+
+                <td class="nombre-estacion" th:rowspan="${#lists.size(estacion.mediciones)}"
+                  th:text="${estacion.estacion}">Estación</td>
+
+                <td class="celda-calidad" th:rowspan="${#lists.size(estacion.mediciones)}">
+                  <span class="calidad" th:if="${estacion.calidadAire != null and !estacion.calidadAire.isBlank()}"
+                    th:text="${estacion.calidadAire}">Buena</span>
+                  <span class="calidad calidad--sin-dato"
+                    th:unless="${estacion.calidadAire != null and !estacion.calidadAire.isBlank()}">Sin dato</span>
+                </td>
+              </th:block>
+
+              <td class="contaminante" th:text="${medicion.contaminante}">NO2</td>
+              <td class="num" th:text="${medicion.valor != null ? #numbers.formatDecimal(medicion.valor, 1, 1) : '—'}">
+                12,0</td>
+              <td class="unidad" th:text="${medicion.unidad != null ? medicion.unidad : '—'}">µg/m³</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="aviso aviso--vacio" id="sin-resultados" hidden>
+        Ninguna estación coincide con la búsqueda. Prueba con otro municipio.
+      </p>
+    </th:block>
+  </main>
+
+  <script th:if="${!#lists.isEmpty(mediciones)}">
+    (function () {
+      var filtro = document.getElementById('filtro');
+      var grupos = document.querySelectorAll('tbody.estacion');
+      var vacio = document.getElementById('sin-resultados');
+
+      function normalizar(t) {
+        return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      filtro.addEventListener('input', function () {
+        var q = normalizar(filtro.value.trim());
+        var visibles = 0;
+        grupos.forEach(function (g) {
+          var coincide = normalizar(g.dataset.busqueda).indexOf(q) !== -1;
+          g.hidden = !coincide;
+          if (coincide) visibles++;
+        });
+        vacio.hidden = visibles !== 0;
+      });
+    })();
+  </script>
+</body>
+
+</html>

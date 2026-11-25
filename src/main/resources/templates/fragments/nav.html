@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+  <nav th:fragment="nav(active)">
+    <a th:href="@{/mapa}" th:classappend="${active == 'mapa'} ? 'active'">Mapa de estaciones</a>
+    <a th:href="@{/mediciones}" th:classappend="${active == 'mediciones'} ? 'active'">Mediciones actuales</a>
+    <a th:href="@{/contaminantes}" th:classappend="${active == 'contaminantes'} ? 'active'">Contaminantes y límites</a>
+  </nav>
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+{"properties": [
+  {
+    "name": "airquality.base-url",
+    "type": "java.lang.String",
+    "description": "A description for 'airquality.base-url'"
+  },
+  {
+    "name": "airquality.bizkaia-county-id",
+    "type": "java.lang.String",
+    "description": "A description for 'airquality.bizkaia-county-id'"
+  }
+]}
