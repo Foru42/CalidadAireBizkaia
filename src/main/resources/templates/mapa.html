@@ -4,7 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mapa de estaciones · Calidad del aire en Bizkaia</title>
+  <title th:text="'Mapa de estaciones · Calidad del aire en ' + ${nombreProvincia}">
+    Mapa de estaciones
+  </title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,14 +16,16 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" th:href="@{/css/style.css}">
-  <link rel="stylesheet" th:href="@{/css/mediciones.css}">
   <link rel="stylesheet" th:href="@{/css/mapa.css}">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 
 <body class="page-mediciones page-mapa">
   <header class="cabecera">
-    <h1>Calidad del aire · Bizkaia</h1>
+    <h1>
+      Calidad del aire ·
+      <span th:text="${nombreProvincia}">Bizkaia</span>
+    </h1>
   </header>
 
   <div th:replace="~{fragments/nav :: nav(${active})}"></div>
@@ -29,10 +33,34 @@
   <main class="contenido">
     <section class="intro">
       <h2>Mapa de estaciones</h2>
+
       <p class="intro__texto">
-        Dónde están las estaciones de medición de Bizkaia.
-        Elige una en la lista o pulsa su marcador en el mapa.
+        Dónde están las estaciones de medición de
+        <strong th:text="${nombreProvincia}">Bizkaia</strong>
+        y qué calidad del aire registran.
+        El color de cada marcador corresponde a las últimas 24 horas;
+        en gris, las estaciones sin dato.
+        Elige una estación en la lista o pulsa su marcador.
       </p>
+    </section>
+
+    <section class="selector-provincia">
+      <form method="get" th:action="@{/mapa}">
+        <label for="provincia">Selecciona una provincia</label>
+
+        <select id="provincia" name="provincia" onchange="this.form.submit()">
+
+          <option th:each="provincia : ${provincias}" th:value="${provincia.key}"
+            th:text="${provincia.value}"
+            th:selected="${provincia.key == provinciaSeleccionada}">
+          </option>
+
+        </select>
+
+        <noscript>
+          <button type="submit">Mostrar provincia</button>
+        </noscript>
+      </form>
     </section>
 
     <p class="aviso" th:if="${#lists.isEmpty(estaciones)}">
@@ -40,14 +68,17 @@
     </p>
 
     <th:block th:if="${!#lists.isEmpty(estaciones)}">
+
       <div class="resumen">
         <p class="resumen__dato" id="estado">
           <strong th:text="${#lists.size(estaciones)}">0</strong>
-          estaciones en Bizkaia
+          estaciones en
+          <strong th:text="${nombreProvincia}">Bizkaia</strong>
         </p>
+
         <label class="buscador">
           <span class="buscador__etiqueta">Buscar estación</span>
-          <input type="search" id="filtro" placeholder="Nombre de la estación…" autocomplete="off">
+          <input type="search" id="filtro" placeholder="Nombre de la estación..." autocomplete="off">
         </label>
       </div>
 
@@ -66,7 +97,50 @@
 
   <script th:inline="javascript" th:if="${!#lists.isEmpty(estaciones)}">
     const stations = /*[[${estaciones}]]*/[];
+    const calidadesRaw = /*[[${calidades}]]*/{};
 
+    // ---------- Escala de calidad (misma que en mediciones.css) ----------
+    // De mejor a peor. Gana el patrón más largo que coincida:
+    // "muy buena" (9) se impone a "buena" (6), "muy mala" a "mala"...
+    const SIN_DATO = { etiqueta: 'Sin dato', color: '#9aa9b0' };
+
+    const ESCALA = [
+      { etiqueta: 'Muy buena', color: '#1a7f8e', patrones: ['muy buena', 'very good'] },
+      { etiqueta: 'Buena', color: '#2e8b57', patrones: ['buena', 'good'] },
+      { etiqueta: 'Admisible', color: '#b9860b', patrones: ['admisible', 'moderate', 'regular', 'aceptable'] },
+      { etiqueta: 'Mejorable', color: '#d1621b', patrones: ['mejorable', 'poor', 'deficiente'] },
+      { etiqueta: 'Mala', color: '#c0392b', patrones: ['mala', 'bad'] },
+      { etiqueta: 'Muy mala', color: '#8e1f2f', patrones: ['muy mala', 'very poor', 'very bad'] },
+      { etiqueta: 'Extremadamente mala', color: '#5b2a86', patrones: ['extrem'] }
+    ];
+
+    function normalizar(t) {
+      return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function nivelDe(calidad) {
+      if (!calidad) return SIN_DATO;
+      const q = normalizar(calidad);
+      let mejor = null;
+      let largo = 0;
+      ESCALA.forEach(nivel => {
+        nivel.patrones.forEach(p => {
+          if (q.includes(p) && p.length > largo) {
+            mejor = nivel;
+            largo = p.length;
+          }
+        });
+      });
+      return mejor || SIN_DATO;
+    }
+
+    // Calidad por nombre de estación (sin tildes ni mayúsculas, para que cuadre siempre)
+    const calidades = {};
+    Object.keys(calidadesRaw || {}).forEach(nombre => {
+      calidades[normalizar(nombre.trim())] = calidadesRaw[nombre];
+    });
+
+    // ---------- Mapa ----------
     const map = L.map('map').setView([43.26, -2.93], 10);   // Bilbao
 
     const calles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -81,25 +155,32 @@
 
     L.control.layers({ 'Calles': calles, 'Satélite': satelite }, null, { position: 'topright' }).addTo(map);
 
-    const pin = L.divIcon({
-      className: 'pin-estacion',
-      html: '<span></span>',
-      iconSize: [22, 22],
-      iconAnchor: [11, 11],
-      popupAnchor: [0, -14],
-      tooltipAnchor: [14, 0]
-    });
+    function crearPin(color) {
+      return L.divIcon({
+        className: 'pin-estacion',
+        html: '<span style="--q:' + color + '"></span>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+        popupAnchor: [0, -14],
+        tooltipAnchor: [14, 0]
+      });
+    }
+
+    function crearPastilla(nivel, texto) {
+      const pastilla = document.createElement('span');
+      pastilla.className = 'calidad' + (nivel === SIN_DATO ? ' calidad--sin-dato' : '');
+      pastilla.style.setProperty('--q', nivel.color);
+      pastilla.textContent = texto;
+      return pastilla;
+    }
 
     const lista = document.getElementById('lista');
     const filtro = document.getElementById('filtro');
     const vacio = document.getElementById('sin-resultados');
     const bounds = [];
     const items = [];
+    const usados = new Set();
     let activo = null;
-
-    function normalizar(t) {
-      return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    }
 
     function marcarActivo(item) {
       if (activo) activo.classList.remove('activa');
@@ -111,24 +192,44 @@
     }
 
     stations.forEach(s => {
+      const calidad = calidades[normalizar((s.name || '').trim())];
+      const nivel = nivelDe(calidad);
+      usados.add(nivel);
+
+      // Popup
       const popup = document.createElement('div');
       const titulo = document.createElement('strong');
       titulo.className = 'popup-titulo';
       titulo.textContent = s.name;
+      const estado = document.createElement('span');
+      estado.className = 'popup-calidad';
+      estado.appendChild(crearPastilla(nivel, nivel.etiqueta));
       const coords = document.createElement('span');
       coords.className = 'popup-coords';
       coords.textContent = s.lat.toFixed(4) + ', ' + s.lon.toFixed(4);
-      popup.append(titulo, coords);
+      popup.append(titulo, estado, coords);
 
-      const marker = L.marker([s.lat, s.lon], { icon: pin, title: s.name, keyboard: false })
+      const marker = L.marker([s.lat, s.lon], { icon: crearPin(nivel.color), title: s.name, keyboard: false })
         .addTo(map)
-        .bindTooltip(s.name, { direction: 'right' })
+        .bindTooltip(s.name + ' · ' + nivel.etiqueta, { direction: 'right' })
         .bindPopup(popup);
 
+      // Elemento de la lista
       const li = document.createElement('li');
+      li.style.setProperty('--q', nivel.color);
+
       const boton = document.createElement('button');
       boton.type = 'button';
-      boton.textContent = s.name;
+
+      const nombre = document.createElement('span');
+      nombre.className = 'mapa-lista__nombre';
+      nombre.textContent = s.name;
+
+      const etiqueta = document.createElement('span');
+      etiqueta.className = 'mapa-lista__calidad';
+      etiqueta.textContent = nivel.etiqueta;
+
+      boton.append(nombre, etiqueta);
       li.appendChild(boton);
       lista.appendChild(li);
 
@@ -146,6 +247,33 @@
 
     if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
 
+    // ---------- Leyenda (solo los niveles que aparecen) ----------
+    const leyenda = L.control({ position: 'bottomright' });
+
+    leyenda.onAdd = function () {
+      const caja = L.DomUtil.create('div', 'mapa-leyenda');
+      const t = document.createElement('strong');
+      t.textContent = 'Calidad del aire';
+      caja.appendChild(t);
+
+      const ul = document.createElement('ul');
+      ESCALA.concat([SIN_DATO]).filter(n => usados.has(n)).forEach(n => {
+        const li = document.createElement('li');
+        const punto = document.createElement('span');
+        punto.className = 'mapa-leyenda__punto';
+        punto.style.background = n.color;
+        li.append(punto, document.createTextNode(n.etiqueta));
+        ul.appendChild(li);
+      });
+      caja.appendChild(ul);
+
+      L.DomEvent.disableClickPropagation(caja);
+      return caja;
+    };
+
+    leyenda.addTo(map);
+
+    // ---------- Buscador ----------
     filtro.addEventListener('input', () => {
       const q = normalizar(filtro.value.trim());
       let visibles = 0;

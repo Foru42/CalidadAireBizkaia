@@ -1,14 +1,22 @@
 package com.ipartek.contaminacion.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
+import com.ipartek.contaminacion.config.JavaCertConfig;
 import com.ipartek.contaminacion.model.EstacionMedicion;
 import com.ipartek.contaminacion.model.Medicion;
 import com.ipartek.contaminacion.model.Station;
@@ -23,13 +31,10 @@ public class AirQualityServiceImp implements AirQualityService {
     @Value("${airquality.base-url}")
     private String URL;
 
-    @Value("${airquality.bizkaia-county-id}")
-    private String bizkaiaCountyId;
-
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient = JavaCertConfig.crearRestClientInseguro();
 
     @Override
-    public List<Station> obtenerEstacionesBizkaia() {
+    public List<Station> obtenerEstaciones(String countyId) {
         JsonNode root = restClient.get()
                 .uri(URL + "/stations")
                 .retrieve()
@@ -50,7 +55,7 @@ public class AirQualityServiceImp implements AirQualityService {
         }
 
         for (JsonNode feature : features) {
-            Station estacion = convertirAEstacion(feature);
+            Station estacion = convertirAEstacion(feature, countyId);
             if (estacion != null) {
                 estaciones.add(estacion);
             }
@@ -62,11 +67,11 @@ public class AirQualityServiceImp implements AirQualityService {
         return estaciones;
     }
 
-    private Station convertirAEstacion(JsonNode feature) {
+    private Station convertirAEstacion(JsonNode feature, String countyId) {
         JsonNode props = feature.path("properties");
         JsonNode location = props.path("location");
 
-        if (!bizkaiaCountyId.equals(location.path("countyId").asString())) {
+        if (!countyId.equals(location.path("countyId").asString())) {
             return null;
         }
 
@@ -84,16 +89,15 @@ public class AirQualityServiceImp implements AirQualityService {
         return new Station(nombre, location.path("municipalityId").asString(), lat, lon);
     }
 
-    private static final java.time.format.DateTimeFormatter FORMATO_FECHA_HORA = java.time.format.DateTimeFormatter
-            .ofPattern("yyyy-MM-dd'T'HH:mm");
+    private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
     @Override
-    public List<EstacionMedicion> obtenerMedicionesActuales() {
+    public List<EstacionMedicion> obtenerMedicionesActuales(String countyId) {
 
         List<EstacionMedicion> mediciones = new ArrayList<>();
 
         JsonNode root = restClient.get()
-                .uri(URL + "/stations/counties/" + bizkaiaCountyId)
+                .uri(URL + "/stations/counties/" + countyId)
                 .retrieve()
                 .body(JsonNode.class);
 
@@ -102,14 +106,14 @@ public class AirQualityServiceImp implements AirQualityService {
             return mediciones;
         }
 
-        java.util.Map<String, String[]> estaciones = new java.util.LinkedHashMap<>();
+        Map<String, String[]> estaciones = new LinkedHashMap<>();
 
         for (JsonNode feature : root.path("features")) {
 
             JsonNode props = feature.path("properties");
             JsonNode location = props.path("location");
 
-            if (!bizkaiaCountyId.equals(location.path("countyId").asString())) {
+            if (!countyId.equals(location.path("countyId").asString())) {
                 continue;
             }
 
@@ -135,27 +139,27 @@ public class AirQualityServiceImp implements AirQualityService {
             estaciones.put(id, new String[] { nombreEstacion, municipio });
         }
 
-        java.time.LocalDateTime hasta = java.time.LocalDateTime.now();
-        java.time.LocalDateTime desde = hasta.minusDays(1);
+        LocalDateTime hasta = LocalDateTime.now();
+        LocalDateTime desde = hasta.minusDays(1);
 
-        java.util.Map<String, String> calidadPorEstacion = new java.util.HashMap<>();
+        Map<String, String> calidadPorEstacion = new HashMap<>();
 
-        java.util.Map<String, java.util.Map<String, Medicion>> medicionesPorEstacion = new java.util.HashMap<>();
+        Map<String, Map<String, Medicion>> medicionesPorEstacion = new HashMap<>();
 
         try {
             JsonNode datos = restClient.get()
-                    .uri(URL + "/measurements/hourly/counties/" + bizkaiaCountyId + "/from/"
+                    .uri(URL + "/measurements/hourly/counties/" + countyId + "/from/"
                             + desde.format(FORMATO_FECHA_HORA)
                             + "/to/" + hasta.format(FORMATO_FECHA_HORA))
                     .retrieve()
                     .body(JsonNode.class);
 
             if (datos == null || !datos.isArray()) {
-                log.warn("No se han podido obtener las mediciones del condado {}", bizkaiaCountyId);
+                log.warn("No se han podido obtener las mediciones del condado {}", countyId);
                 return mediciones;
             }
 
-            log.info("Mediciones horarias recibidas del condado {}: {} registros", bizkaiaCountyId, datos.size());
+            log.info("Mediciones horarias recibidas del condado {}: {} registros", countyId, datos.size());
 
             for (JsonNode registro : datos) {
 
@@ -188,8 +192,8 @@ public class AirQualityServiceImp implements AirQualityService {
                         continue;
                     }
 
-                    java.util.Map<String, Medicion> ultimasMediciones = medicionesPorEstacion
-                            .computeIfAbsent(idRegistro, k -> new java.util.LinkedHashMap<>());
+                    Map<String, Medicion> ultimasMediciones = medicionesPorEstacion
+                            .computeIfAbsent(idRegistro, k -> new LinkedHashMap<>());
 
                     for (JsonNode dato : listaMediciones) {
 
@@ -215,19 +219,18 @@ public class AirQualityServiceImp implements AirQualityService {
                 }
             }
 
-        } catch (org.springframework.web.client.RestClientException e) {
-            log.error("Error consultando las mediciones del condado {}: {}",
-                    bizkaiaCountyId, e.getMessage());
+        } catch (RestClientException e) {
+            log.error("Error consultando las mediciones del condado {}: {}", countyId, e.getMessage());
             return mediciones;
         }
 
-        for (java.util.Map.Entry<String, String[]> entrada : estaciones.entrySet()) {
+        for (Entry<String, String[]> entrada : estaciones.entrySet()) {
 
             String id = entrada.getKey();
             String nombreEstacion = entrada.getValue()[0];
             String municipio = entrada.getValue()[1];
 
-            java.util.Map<String, Medicion> ultimasMediciones = medicionesPorEstacion.get(id);
+            Map<String, Medicion> ultimasMediciones = medicionesPorEstacion.get(id);
 
             if (ultimasMediciones != null && !ultimasMediciones.isEmpty()) {
 
@@ -245,5 +248,22 @@ public class AirQualityServiceImp implements AirQualityService {
 
         log.info("FIN obtenerMedicionesActuales(). Total: {}", mediciones.size());
         return mediciones;
+    }
+
+    public Map<String, String> calidadPorNombreDeEstacion(String countyId) {
+        Map<String, String> calidades = new HashMap<>();
+
+        try {
+            for (EstacionMedicion e : obtenerMedicionesActuales(countyId)) {
+                String calidad = e.getCalidadAire();
+                if (calidad != null && !calidad.isBlank()) {
+                    calidades.put(e.getEstacion(), calidad);
+                }
+            }
+        } catch (RuntimeException ex) {
+            log.warn("No se ha podido obtener la calidad del aire para el mapa: {}", ex.getMessage());
+        }
+
+        return calidades;
     }
 }

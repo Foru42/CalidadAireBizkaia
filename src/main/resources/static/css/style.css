@@ -676,3 +676,388 @@
         margin-bottom: 0.75rem;
     }
 }
+
+/* ==========================================================
+   Página de inicio · usa la base de mediciones.css
+   (body class="page-mediciones page-inicio")
+   ========================================================== */
+
+.page-inicio sub {
+    font-size: 0.65em;
+    line-height: 0;
+}
+
+.page-inicio .subtitulo {
+    margin: 0 0 1rem;
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+}
+
+.page-inicio .seccion {
+    margin-top: 3.5rem;
+}
+
+.page-inicio .seccion__texto {
+    margin: 0 0 1.25rem;
+    max-width: 62ch;
+    color: var(--tinta-suave);
+}
+
+/* ---------- Portada ---------- */
+
+.page-inicio .hero {
+    background: var(--ria-oscuro);
+    color: #fff;
+    border-radius: 14px;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.page-inicio .hero h2 {
+    margin: 0 0 1rem;
+    max-width: 20ch;
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+}
+
+.page-inicio .hero__texto {
+    margin: 0 0 2rem;
+    max-width: 54ch;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.page-inicio .hero__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2.75rem;
+}
+
+.page-inicio .boton {
+    display: inline-block;
+    padding: 0.8rem 1.4rem;
+    border: 2px solid #fff;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ria-oscuro);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+.page-inicio .boton:hover {
+    background: var(--niebla);
+    border-color: var(--niebla);
+}
+
+.page-inicio .boton--secundario {
+    background: transparent;
+    color: #fff;
+}
+
+.page-inicio .boton--secundario:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #fff;
+}
+
+.page-inicio .boton:focus-visible,
+.page-inicio .formulas a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+/* ---------- Fórmulas (los contaminantes como tipografía) ---------- */
+
+.page-inicio .formulas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem;
+}
+
+.page-inicio .formulas a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.page-inicio .formulas a:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.page-inicio .formulas__simbolo {
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.page-inicio .formulas__nombre {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- Vistas ---------- */
+
+.page-inicio .vistas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+}
+
+.page-inicio .vistas a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 2rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-left: 6px solid var(--ria);
+    border-radius: 10px;
+    color: var(--tinta);
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.page-inicio .vistas a:hover {
+    background: #f0f5f6;
+    border-left-color: var(--ria-oscuro);
+}
+
+.page-inicio .vistas a:focus-visible {
+    outline: 3px solid rgba(15, 76, 92, 0.4);
+    outline-offset: 2px;
+}
+
+.page-inicio .vistas__titulo {
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.page-inicio .vistas__texto {
+    grid-column: 1;
+    max-width: 66ch;
+    color: var(--tinta-suave);
+}
+
+.page-inicio .vistas__accion {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--ria);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* ---------- Escala de calidad ---------- */
+
+.page-inicio .escala {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.page-inicio .escala li {
+    flex: 1 1 8rem;
+    padding: 1.6rem 1rem 0.8rem;
+    background: var(--c);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* ---------- Pasos ---------- */
+
+.page-inicio .pasos {
+    list-style: none;
+    counter-reset: paso;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem;
+}
+
+.page-inicio .pasos li {
+    counter-increment: paso;
+    padding-top: 1rem;
+    border-top: 3px solid var(--ria);
+}
+
+.page-inicio .pasos li::before {
+    content: counter(paso);
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--ria);
+}
+
+.page-inicio .pasos h4 {
+    margin: 0 0 0.4rem;
+    font-family: var(--f-titulo);
+    font-size: 1.1rem;
+}
+
+.page-inicio .pasos p {
+    margin: 0;
+    color: var(--tinta-suave);
+}
+
+/* ---------- Tecnologías ---------- */
+
+.page-inicio .tecnologias {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.page-inicio .tecnologias li {
+    padding: 0.4rem 0.9rem;
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+/* ---------- Pie ---------- */
+
+.page-inicio .pie {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+    border-top: 1px solid var(--linea);
+    color: var(--tinta-suave);
+    font-size: 0.9rem;
+}
+
+.page-inicio .pie p {
+    margin: 0 0 0.5rem;
+    max-width: 75ch;
+}
+
+.page-inicio .pie a {
+    color: var(--ria);
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 600px) {
+    .page-inicio .vistas a {
+        grid-template-columns: 1fr;
+    }
+
+    .page-inicio .vistas__accion {
+        grid-column: 1;
+        grid-row: auto;
+        margin-top: 0.5rem;
+    }
+
+    .page-inicio .seccion {
+        margin-top: 2.75rem;
+    }
+}
+
+/* ---------- Selector de provincia ---------- */
+
+.page-mediciones .selector-provincia {
+    margin-bottom: 1.5rem;
+}
+
+.page-mediciones .selector-provincia form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: min(100%, 22rem);
+}
+
+.page-mediciones .selector-provincia label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--tinta-suave);
+}
+
+.page-mediciones .selector-provincia select {
+    font: inherit;
+    width: 100%;
+    padding: 0.65rem 2.5rem 0.65rem 0.9rem;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    background-color: var(--papel);
+    color: var(--tinta);
+    cursor: pointer;
+
+    /* Flecha propia, en el color de la marca */
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230f4c5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 12px 8px;
+    transition: border-color 0.15s;
+}
+
+.page-mediciones .selector-provincia select:hover {
+    border-color: var(--ria);
+}
+
+.page-mediciones .selector-provincia select:focus-visible {
+    outline: 3px solid rgba(15, 76, 92, 0.3);
+    border-color: var(--ria);
+}
+
+/* Botón del <noscript> */
+.page-mediciones .selector-provincia button {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding: 0.65rem 1.2rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ria);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.page-mediciones .selector-provincia button:hover {
+    background: var(--ria-oscuro);
+}
+
+.page-mediciones .selector-provincia button:focus-visible {
+    outline: 3px solid rgba(15, 76, 92, 0.4);
+    outline-offset: 2px;
+}

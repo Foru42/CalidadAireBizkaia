@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calidad del aire en Bizkaia · Mediciones, mapa y límites legales</title>
+    <meta name="description"
+        content="Consulta las últimas mediciones de contaminantes de las estaciones de Bizkaia, su ubicación en el mapa y los límites legales del Real Decreto 102/2011.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/mediciones.css}">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+</head>
+
+<body class="page-mediciones page-inicio">
+    <header class="cabecera">
+        <h1>Calidad del aire · Bizkaia</h1>
+    </header>
+
+    <div th:replace="~{fragments/nav :: nav(${active})}"></div>
+
+    <main class="contenido">
+
+        <!-- ================= Portada ================= -->
+        <section class="hero" aria-labelledby="t-hero">
+            <h2 id="t-hero">Qué hay en el aire que respiras en Bizkaia</h2>
+            <p class="hero__texto">
+                Mediciones de las estaciones de la red vasca, su ubicación en el mapa y los límites que fija la
+                normativa,
+                explicados sin jerga.
+            </p>
+
+            <div class="hero__acciones">
+                <a class="boton" th:href="@{/mediciones}">Ver mediciones actuales</a>
+                <a class="boton boton--secundario" th:href="@{/mapa}">Explorar el mapa</a>
+            </div>
+
+            <ul class="formulas" aria-label="Contaminantes que se miden">
+                <li><a th:href="@{/contaminantes#so2}"><span class="formulas__simbolo">SO<sub>2</sub></span><span
+                            class="formulas__nombre">Dióxido de azufre</span></a></li>
+                <li><a th:href="@{/contaminantes#no2}"><span class="formulas__simbolo">NO<sub>2</sub></span><span
+                            class="formulas__nombre">Dióxido de nitrógeno</span></a></li>
+                <li><a th:href="@{/contaminantes#no}"><span class="formulas__simbolo">NO</span><span
+                            class="formulas__nombre">Monóxido de nitrógeno</span></a></li>
+                <li><a th:href="@{/contaminantes#o3}"><span class="formulas__simbolo">O<sub>3</sub></span><span
+                            class="formulas__nombre">Ozono</span></a></li>
+                <li><a th:href="@{/contaminantes#co}"><span class="formulas__simbolo">CO</span><span
+                            class="formulas__nombre">Monóxido de carbono</span></a></li>
+                <li><a th:href="@{/contaminantes#benceno}"><span
+                            class="formulas__simbolo">C<sub>6</sub>H<sub>6</sub></span><span
+                            class="formulas__nombre">Benceno</span></a></li>
+                <li><a th:href="@{/contaminantes#pm10}"><span class="formulas__simbolo">PM<sub>10</sub></span><span
+                            class="formulas__nombre">Partículas en suspensión</span></a></li>
+                <li><a th:href="@{/contaminantes#pm25}"><span class="formulas__simbolo">PM<sub>2,5</sub></span><span
+                            class="formulas__nombre">Partículas finas</span></a></li>
+            </ul>
+        </section>
+
+        <!-- ================= Qué puedes hacer ================= -->
+        <section class="seccion" aria-labelledby="t-vistas">
+            <h3 id="t-vistas" class="subtitulo">Qué puedes consultar</h3>
+
+            <ul class="vistas">
+                <li>
+                    <a th:href="@{/mediciones}">
+                        <span class="vistas__titulo">Mediciones actuales</span>
+                        <span class="vistas__texto">Último valor de cada contaminante en las últimas 24 horas, agrupado
+                            por
+                            estación y con un color según la calidad del aire. Incluye buscador por municipio.</span>
+                        <span class="vistas__accion">Ver mediciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/mapa}">
+                        <span class="vistas__titulo">Mapa de estaciones</span>
+                        <span class="vistas__texto">Todas las estaciones de Bizkaia sobre un mapa de calles o de
+                            satélite. Elige
+                            una en la lista o pulsa su marcador.</span>
+                        <span class="vistas__accion">Abrir el mapa</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/contaminantes}">
+                        <span class="vistas__titulo">Contaminantes y límites legales</span>
+                        <span class="vistas__texto">De dónde viene cada contaminante, qué efectos tiene sobre la salud y
+                            a partir
+                            de qué concentración la normativa considera que el aire deja de ser seguro.</span>
+                        <span class="vistas__accion">Leer las fichas</span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <!-- ================= Escala de calidad ================= -->
+        <section class="seccion" aria-labelledby="t-escala">
+            <h3 id="t-escala" class="subtitulo">Cómo se indica la calidad del aire</h3>
+            <p class="seccion__texto">
+                Cada estación lleva una franja de color según la calificación que publica la red de vigilancia.
+                De la mejor a la peor:
+            </p>
+            <ol class="escala">
+                <li style="--c: #1a7f8e">Muy buena</li>
+                <li style="--c: #2e8b57">Buena</li>
+                <li style="--c: #b9860b">Admisible</li>
+                <li style="--c: #d1621b">Mejorable</li>
+                <li style="--c: #c0392b">Mala</li>
+                <li style="--c: #8e1f2f">Muy mala</li>
+                <li style="--c: #5b2a86">Extremadamente mala</li>
+            </ol>
+        </section>
+
+        <!-- ================= Cómo funciona ================= -->
+        <section class="seccion" aria-labelledby="t-funcionamiento">
+            <h3 id="t-funcionamiento" class="subtitulo">Cómo funciona</h3>
+            <ol class="pasos">
+                <li>
+                    <h4>Se consultan los datos oficiales</h4>
+                    <p>El servicio pide a la API pública de calidad del aire de Euskadi las estaciones de Bizkaia y sus
+                        mediciones horarias de las últimas 24 horas.</p>
+                </li>
+                <li>
+                    <h4>Se filtran y ordenan</h4>
+                    <p>Se descartan las estaciones sin coordenadas y las lecturas no válidas. De cada contaminante se
+                        queda con
+                        el último valor registrado.</p>
+                </li>
+                <li>
+                    <h4>Se muestran en la web</h4>
+                    <p>Las vistas se generan en el servidor con Thymeleaf. El mapa usa Leaflet y el buscador filtra en
+                        el
+                        navegador, sin recargar la página.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ================= Tecnologías ================= -->
+        <section class="seccion" aria-labelledby="t-tecnologias">
+            <h3 id="t-tecnologias" class="subtitulo">Tecnologías</h3>
+            <ul class="tecnologias">
+                <li>Java</li>
+                <li>Spring Boot</li>
+                <li>Spring RestClient</li>
+                <li>Thymeleaf</li>
+                <li>Jackson</li>
+                <li>Leaflet</li>
+                <li>HTML y CSS sin frameworks</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <p>
+            <strong>Datos:</strong> red de vigilancia de la calidad del aire de Euskadi.
+            Los límites legales proceden del
+            <a href="https://www.boe.es/eli/es/rd/2011/01/28/102" target="_blank" rel="noopener">Real Decreto
+                102/2011</a>.
+        </p>
+        <p>
+            Proyecto personal con fines informativos; no sustituye a las fuentes oficiales.
+            <a href="https://github.com/Foru42/converter" target="_blank" rel="noopener">Código en GitHub</a>
+        </p>
+    </footer>
+</body>
+
+</html>
