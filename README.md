@@ -1,128 +1,128 @@
-# Control de la Calidad del Aire en Euskadi
+# Air Quality Monitoring in the Basque Country
 
-Aplicación web desarrollada con **Java y Spring Boot** para consultar y visualizar la calidad del aire en el País Vasco a partir de los datos proporcionados por la API oficial de Euskadi.
+A web application developed with **Java and Spring Boot** to monitor and visualize air quality in the Basque Country using data provided by the official Euskadi API.
 
-El proyecto permite consultar las estaciones de medición, visualizar su ubicación en un mapa interactivo y conocer los niveles de calidad del aire y las mediciones de distintos contaminantes atmosféricos.
+The project allows users to explore air quality monitoring stations, view their locations on an interactive map, and check air quality levels and measurements of different atmospheric pollutants.
 
-## Funcionalidades
+## Features
 
-- **Mapa interactivo de estaciones:** visualización de las estaciones de medición mediante marcadores geográficos.
-- **Selección de provincia:** consulta de estaciones de Álava, Bizkaia y Gipuzkoa.
-- **Calidad del aire por estación:** identificación visual del nivel de calidad registrado.
-- **Mediciones de contaminantes:** consulta de los datos horarios disponibles para las estaciones.
-- **Últimas 24 horas:** obtención de mediciones correspondientes al último día.
-- **Buscador de estaciones:** filtrado de estaciones por nombre desde el mapa.
-- **Información geográfica:** visualización de coordenadas y localización de cada estación.
-- **Mapa de calles y satélite:** posibilidad de cambiar entre distintas capas cartográficas.
-- **Leyenda de calidad del aire:** representación mediante colores de los diferentes niveles de calidad.
+- **Interactive station map:** displays monitoring stations using geographic markers.
+- **Province selection:** browse stations in Álava, Bizkaia, and Gipuzkoa.
+- **Air quality by station:** visual representation of the recorded air quality levels.
+- **Pollutant measurements:** access available hourly measurements for each station.
+- **Last 24 hours:** retrieves measurements from the previous 24-hour period.
+- **Station search:** filter stations by name directly from the map.
+- **Geographic information:** view station coordinates and locations.
+- **Street and satellite maps:** switch between different map layers.
+- **Air quality legend:** color-coded representation of different air quality levels.
 
-## Tecnologías utilizadas
+## Technologies Used
 
-- **Java:** lenguaje de programación principal.
-- **Spring Boot:** desarrollo de la aplicación backend.
-- **Spring Web / RestClient:** realización de peticiones HTTP a la API externa.
-- **Thymeleaf:** generación de las vistas HTML desde el servidor.
-- **HTML5 y CSS3:** estructura y diseño de la interfaz.
-- **JavaScript:** interacción con el mapa, el buscador y los marcadores.
-- **Leaflet:** biblioteca para la creación del mapa interactivo.
-- **OpenStreetMap:** cartografía de calles.
-- **Esri World Imagery:** capa cartográfica de satélite.
-- **Jackson:** procesamiento de las respuestas JSON de la API.
-- **SLF4J:** registro de eventos, errores e información de ejecución.
+- **Java:** main programming language.
+- **Spring Boot:** backend application development.
+- **Spring Web / RestClient:** sends HTTP requests to the external API.
+- **Thymeleaf:** server-side rendering of HTML views.
+- **HTML5 and CSS3:** interface structure and styling.
+- **JavaScript:** map, search, and marker interactions.
+- **Leaflet:** interactive map library.
+- **OpenStreetMap:** street map data.
+- **Esri World Imagery:** satellite imagery layer.
+- **Jackson:** processes JSON responses from the API.
+- **SLF4J:** logging of events, errors, and application activity.
 
-## API de datos
+## Data API
 
-El proyecto utiliza la API de calidad del aire de Euskadi:
+The project uses the Euskadi air quality API:
 
 [https://api.euskadi.eus/air-quality/stations/](https://api.euskadi.eus/air-quality/stations/)
 
-Los datos se obtienen mediante peticiones HTTP al servicio externo, sin necesidad de mantener una base de datos propia para almacenar las estaciones y sus mediciones en el funcionamiento descrito.
+Data is retrieved through HTTP requests to the external service. In the described implementation, no dedicated database is required to store monitoring stations and their measurements.
 
-### Endpoints utilizados
+### Endpoints Used
 
-| Endpoint | Descripción |
+| Endpoint | Description |
 |---|---|
-| `/stations` | Obtención de las estaciones disponibles y filtrado por provincia. |
-| `/stations/counties/{countyId}` | Consulta de estaciones de una provincia concreta. |
-| `/measurements/hourly/counties/{countyId}/from/{desde}/to/{hasta}` | Obtención de mediciones horarias para un intervalo de tiempo y una provincia. |
+| `/stations` | Retrieves available monitoring stations, which are then filtered by province. |
+| `/stations/counties/{countyId}` | Retrieves stations belonging to a specific province. |
+| `/measurements/hourly/counties/{countyId}/from/{from}/to/{to}` | Retrieves hourly measurements for a given province and time interval. |
 
-Las fechas de consulta se generan dinámicamente utilizando `LocalDateTime`, tomando como referencia las últimas 24 horas.
+Query dates are generated dynamically using `LocalDateTime`, covering the previous 24 hours.
 
-## Mapa interactivo
+## Interactive Map
 
-El mapa se desarrolla con Leaflet y permite:
+The map is implemented with Leaflet and allows users to:
 
-- Localizar las estaciones mediante marcadores.
-- Consultar el nombre, las coordenadas y la calidad del aire de cada estación.
-- Seleccionar una estación desde la lista para centrar el mapa en su ubicación.
-- Buscar estaciones por su nombre.
-- Ocultar los marcadores que no coinciden con la búsqueda.
-- Cambiar entre la vista de calles y la vista de satélite.
-- Diferenciar los niveles de calidad mediante colores.
+- Locate monitoring stations using map markers.
+- View each station's name, coordinates, and air quality level.
+- Select a station from the list to center the map on its location.
+- Search for stations by name.
+- Hide markers that do not match the search.
+- Switch between street and satellite views.
+- Distinguish air quality levels using color-coded markers.
 
-La aplicación normaliza los textos para facilitar la búsqueda y la comparación de nombres, ignorando diferencias entre mayúsculas, minúsculas y tildes.
+The application normalizes text to improve searching and name matching, ignoring differences in capitalization and accented characters.
 
-## Arquitectura del proyecto
+## Project Architecture
 
-El proyecto sigue una estructura basada en las responsabilidades de Spring Boot:
+The project follows a structure based on Spring Boot responsibilities:
 
-- **Controller:** gestiona las rutas HTTP, recibe la provincia seleccionada y prepara los datos que necesitan las vistas.
-- **Service:** consulta la API, filtra las estaciones, procesa las mediciones y obtiene la calidad del aire.
-- **Model:** representa las estaciones, las mediciones y los datos agrupados por estación.
-- **Config:** contiene la configuración del cliente HTTP y de la conexión SSL.
-- **Templates:** incluye las vistas Thymeleaf para presentar la información.
-- **Static:** contiene las hojas de estilo, JavaScript y recursos estáticos.
+- **Controller:** handles HTTP routes, receives the selected province, and prepares data for the views.
+- **Service:** queries the API, filters stations, processes measurements, and retrieves air quality information.
+- **Model:** represents monitoring stations, measurements, and data grouped by station.
+- **Config:** contains HTTP client and SSL connection configuration.
+- **Templates:** contains Thymeleaf views used to display information.
+- **Static:** contains stylesheets, JavaScript, and other static resources.
 
-## Configuración
+## Configuration
 
-La URL base de la API se configura mediante una propiedad de Spring:
+The API base URL is configured through a Spring property:
 
 ```properties
 airquality.base-url=https://api.euskadi.eus/air-quality
 ```
 
-El valor debe corresponder a la base de la API utilizada por el servicio, sin añadir el segmento `/stations` al final, ya que las rutas se construyen dentro del código.
+The value must point to the API base URL without appending `/stations`, since the endpoint paths are constructed within the service code.
 
-### Requisitos
+### Requirements
 
-- JDK compatible con la versión de Java configurada en el proyecto.
-- Maven o el wrapper de Maven incluido en el repositorio, si está disponible.
-- Conexión a Internet para consultar la API y cargar los recursos cartográficos externos.
+- A JDK compatible with the Java version configured in the project.
+- Maven or the Maven wrapper included in the repository, if available.
+- An Internet connection to access the API and load external mapping resources.
 
-### Ejecución
+### Running the Application
 
-Clona el repositorio:
+Clone the repository:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd <CARPETA_DEL_PROYECTO>
+git clone <REPOSITORY_URL>
+cd <PROJECT_FOLDER>
 ```
 
-Ejecuta la aplicación con Maven:
+Run the application with Maven:
 
 ```bash
 mvn spring-boot:run
 ```
 
-Una vez iniciada la aplicación, abre en el navegador la dirección local correspondiente al puerto configurado en Spring Boot. Si no se ha modificado la configuración habitual, será:
+Once the application has started, open the local address corresponding to the port configured in Spring Boot. If the default configuration has not been changed, use:
 
 [http://localhost:8080](http://localhost:8080)
 
-## 🔒 Consideraciones de seguridad
+## 🔒 Security Considerations
 
-La clase `JavaCertConfig` configura un cliente HTTP que acepta certificados TLS sin validarlos. Esta configuración puede facilitar pruebas en entornos donde existen problemas con la cadena de certificados, pero **no es adecuada para producción**, ya que elimina la verificación de identidad del servidor y expone la comunicación a posibles ataques de intermediario.
+The `JavaCertConfig` class configures an HTTP client that accepts TLS certificates without validating them. This configuration may help with testing in environments experiencing certificate chain issues, but **it is not suitable for production**, as it disables server identity verification and exposes communications to potential man-in-the-middle attacks.
 
-Para un despliegue real, se recomienda utilizar la validación TLS estándar de Java y, si es necesario, configurar un almacén de certificados de confianza (*truststore*) correctamente.
+For production deployments, standard Java TLS certificate validation should be used. If necessary, configure a trusted certificate store (*truststore*) correctly.
 
-## Limitaciones
+## Limitations
 
-- La aplicación depende de la disponibilidad y del formato de respuesta de la API de Euskadi.
-- Algunas estaciones pueden no tener mediciones recientes o información de calidad disponible.
-- Los datos mostrados reflejan los valores publicados por el servicio externo y no sustituyen a una medición independiente.
-- Las capas cartográficas y las fuentes tipográficas externas requieren conexión a Internet.
+- The application depends on the availability and response format of the Euskadi API.
+- Some stations may not have recent measurements or available air quality information.
+- Displayed data reflects information published by the external service and does not replace independent measurements.
+- External map layers and fonts require an Internet connection.
 
-## Objetivo del proyecto
+## Project Goal
 
-Desarrollar una aplicación web que facilite el acceso a la información sobre la calidad del aire en Euskadi, combinando el consumo de una API REST, el procesamiento de datos JSON y su representación en una interfaz interactiva.
+The goal is to develop a web application that makes air quality information in the Basque Country easier to access by combining REST API integration, JSON data processing, and interactive data visualization.
 
-El proyecto permite poner en práctica el desarrollo backend con Spring Boot, la integración con servicios externos, la creación de vistas con Thymeleaf y la visualización geográfica de datos mediante Leaflet.
+The project provides practical experience in backend development with Spring Boot, integration with external services, server-side rendering with Thymeleaf, and geographic data visualization using Leaflet.
